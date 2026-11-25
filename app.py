@@ -180,7 +180,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--gold', type=str, required=True,
                         help='Your gold labels excel file path')
-    parser.add_argument('--data_type', type=str,
+    parser.add_argument('--report_type', type=str,
                         required=True, choices=RADIOLOGY_TYPES,
                         help='The type of data (canine_abdomen, '
                         'canine_thorax, feline_thorax)')
@@ -200,22 +200,22 @@ def main():
     conditions = get_conditions(full_df)
 
     gold_df = full_df[:args.rows]
-    pred_df = call_llm(args.data_type, args.model, gold_df,
+    pred_df = call_llm(args.report_type, args.model, gold_df,
                        list(conditions.columns), matrix_type=2)
 
     cm_2_path = format_confusion_matrix(conditions,
-                                        args.data_type, matrix_type=2)
+                                        args.report_type, matrix_type=2)
     fill_confusion_matrix(gold_df, pred_df, cm_2_path,
-                          conditions, args.data_type, matrix_type=2)
+                          conditions, args.report_type, matrix_type=2)
 
     if args.both_matrices == "true":
-        ai_pred = call_llm(args.data_type, args.model,
+        ai_pred = call_llm(args.report_type, args.model,
                            gold_df, list(conditions.columns), matrix_type=1)
         cm_1_path = format_confusion_matrix(conditions,
-                                            args.data_type, matrix_type=1)
+                                            args.report_type, matrix_type=1)
         fill_confusion_matrix(pred_df, ai_pred,
                               cm_1_path, conditions,
-                              args.data_type, matrix_type=1)
+                              args.report_type, matrix_type=1)
 
 
 if __name__ == '__main__':
