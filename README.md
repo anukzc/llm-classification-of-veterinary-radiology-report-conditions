@@ -8,10 +8,10 @@ Supported data types: `canine_thorax`, `canine_abdomen`, `feline_thorax`.
 
 ## How it works
 
-1. Reads the gold Excel file once. Columns from index 8 onward are treated as condition labels.
+1. Reads the gold Excel file once. Columns that are not labeled as reports are treated as condition labels.
 2. Sends each radiologist report (Findings, Conclusions, Recommendations) to the LLM with the matching prompt from `prompts.json`. A JSON schema forces exactly one `Positive`/`Negative` answer per condition.
 3. **Matrix 2:** compares the LLM's labels on the radiologist reports against the gold labels.
-4. **Matrix 1** (optional, `--both_matrices true`): labels the AI-generated reports the same way, then compares them against the LLM's labels on the radiologist reports. This measures how well the AI report agrees with the radiologist report.
+4. **Matrix 1** (optional, `--both_matrices true`): labels the AI-generated reports the same way, then compares them against the LLM's labels on the radiologist reports. This measures how well the AI reports agree with the radiologist reports.
 
 For each condition the Excel table reports TP, FP, TN, FN, sensitivity, specificity and row-count checks. 
 
@@ -36,9 +36,9 @@ For each condition the Excel table reports TP, FP, TN, FN, sensitivity, specific
 | Column index | Contents |
 |---|---|
 | 0 | CaseID |
-| 1–3 | Radiologist report: Findings, Conclusions, Recommendations |
+| 1–3 | Radiologist reports: Findings, Conclusions, Recommendations |
 | 4 | Original radiologist |
-| 5–7 | AI report: Findings, Conclusions, Recommendations |
+| 5–7 | AI reports: Findings, Conclusions, Recommendations |
 | 8+ | One column per condition, values `Positive` or `Negative` |
 
 Only the first 100 rows are used, which is why `--rows` is capped at 100.
