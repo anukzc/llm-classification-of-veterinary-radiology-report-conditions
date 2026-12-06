@@ -1,8 +1,6 @@
 Flake8
 pandas
 openpyxl
-jinja2
 dotenv
-google-genai
 scikit-learn
 ollama
