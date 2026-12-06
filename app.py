@@ -13,11 +13,24 @@ import json
 dotenv.load_dotenv()
 
 RADIOLOGY_TYPES = ("canine_thorax", "canine_abdomen", "feline_thorax")
+RADIOLOGIST_SUFFIX = "(original radiologist report)"
+AI_SUFFIX = "(AI report)"
+NON_CONDITION_COLS = {"CaseID", "Original Radiologist"}
+
+
+def get_report_columns(df, suffix):
+    cols = [c for c in df.columns if str(c).endswith(suffix)]
+    if not cols:
+        raise ValueError(f"No columns ending in '{suffix}' found in gold file")
+    return cols
 
 
 def get_conditions(df):
-    conditions = df.iloc[:0, 8:]
-    return conditions
+    report_cols = (get_report_columns(df, RADIOLOGIST_SUFFIX)
+                   + get_report_columns(df, AI_SUFFIX))
+    skip = NON_CONDITION_COLS | set(report_cols)
+    condition_cols = [c for c in df.columns if c not in skip]
+    return df[condition_cols].iloc[:0]
 
 
 def format_confusion_matrix(conditions, data_type, matrix_type):
@@ -143,9 +156,10 @@ def build_schema(condition_names):
 def call_llm(data_type, model, gold_df, condition_names, matrix_type):
     # Grabs radiologist reports and appropriate prompt
     if matrix_type == 2:
-        reports = gold_df.iloc[:, 1:4]  # radiologist reports
+        suffix = RADIOLOGIST_SUFFIX
     else:
-        reports = gold_df.iloc[:, 5:8]  # AI reports
+        suffix = AI_SUFFIX
+    reports = gold_df[get_report_columns(gold_df, suffix)]
     prompt = get_prompt(data_type)
     schema = build_schema(condition_names)
 
