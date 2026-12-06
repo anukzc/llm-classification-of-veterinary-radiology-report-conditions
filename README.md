@@ -1,4 +1,4 @@
-# vetology-data-science-training
+# LLM Classification of Veterinary Radiology Report Conditions
 
 A project for the Vetology data science course.
 
